@@ -31,8 +31,9 @@ const readmes = ["README.md", "README.zh-CN.md"].map((n) => path.join(root, n));
 
 /* 维护仓库：版本从 1171 起在这个仓库发 */
 const REPO_OWNER = "zhouyunfeng325";
-const REPO_NAME = "dsh-purge";
+const REPO_NAME = "dsh-purge-1171";   /* 仓库名 = 项目名；npm 包名仍是 dsh-purge（插件 id 不变） */
 const OLD_REPO_OWNER = "YuJunZhiXue";
+const OLD_REPO_NAME = "dsh-purge";    /* 上游仓库名，仅用于一次性署名链接迁移 */
 
 const read = (p) => fs.readFileSync(p, "utf8");
 const write = (p, s) => fs.writeFileSync(p, s, "utf8");
@@ -95,8 +96,8 @@ after = after.replace(
 
 /* 仓库地址迁移到维护仓库（含 tarball / zip / git / repository 字段） */
 const repoFixed = after
-  .replaceAll(`github.com/${OLD_REPO_OWNER}/${REPO_NAME}`, `github.com/${REPO_OWNER}/${REPO_NAME}`)
-  .replace(/git\+https:\/\/github\.com\/[^/]+\/dsh-purge\.git/g, `git+https://github.com/${REPO_OWNER}/${REPO_NAME}.git`);
+  .replaceAll(`github.com/${OLD_REPO_OWNER}/${OLD_REPO_NAME}`, `github.com/${REPO_OWNER}/${REPO_NAME}`)
+  .replace(/git\+https:\/\/github\.com\/[^/]+\/dsh-purge(?:-1171)?\.git/g, `git+https://github.com/${REPO_OWNER}/${REPO_NAME}.git`);
 if (repoFixed !== after) {
   changes.push(`package.json  仓库地址 → ${REPO_OWNER}/${REPO_NAME}`);
   after = repoFixed;
@@ -142,8 +143,8 @@ for (const p of readmes) {
   out = out.replace(/(<strong>Version\s+)[^<]+(<\/strong>)/g, (_m, a, b) => `${a}${next}${b}`);
   out = out.replace(/([?&]version=)[0-9][0-9A-Za-z.\-]*/g, (_m, a) => `${a}${next}`);
   out = out
-    .replaceAll(`github.com/${OLD_REPO_OWNER}/${REPO_NAME}`, `github.com/${REPO_OWNER}/${REPO_NAME}`)
-    .replaceAll(`${OLD_REPO_OWNER}%2F${REPO_NAME}`, `${REPO_OWNER}%2F${REPO_NAME}`);
+    .replaceAll(`github.com/${OLD_REPO_OWNER}/${OLD_REPO_NAME}`, `github.com/${REPO_OWNER}/${REPO_NAME}`)
+    .replaceAll(`${OLD_REPO_OWNER}%2F${OLD_REPO_NAME}`, `${REPO_OWNER}%2F${REPO_NAME}`);
   if (out !== src) {
     write(p, out);
     changes.push(`${path.basename(p)}  Version 行 / 安装链接 → ${next}`);

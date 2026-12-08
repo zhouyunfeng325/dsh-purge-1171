@@ -59,11 +59,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zhouyunfeng325/dsh-purge.git"
+    "url": "git+https://github.com/zhouyunfeng325/dsh-purge-1171.git"
   },
-  "homepage": "https://github.com/zhouyunfeng325/dsh-purge#readme",
+  "homepage": "https://github.com/zhouyunfeng325/dsh-purge-1171#readme",
   "bugs": {
-    "url": "https://github.com/zhouyunfeng325/dsh-purge/issues"
+    "url": "https://github.com/zhouyunfeng325/dsh-purge-1171/issues"
   },
   "dsh": {
     "bundle": {
@@ -81,9 +81,9 @@
     },
     "install": {
       "preferred": "tarball",
-      "tarball": "https://github.com/zhouyunfeng325/dsh-purge/archive/refs/heads/master.tar.gz",
-      "zip": "https://github.com/zhouyunfeng325/dsh-purge/archive/refs/heads/master.zip",
-      "git": "https://github.com/zhouyunfeng325/dsh-purge.git"
+      "tarball": "https://github.com/zhouyunfeng325/dsh-purge-1171/archive/refs/heads/master.tar.gz",
+      "zip": "https://github.com/zhouyunfeng325/dsh-purge-1171/archive/refs/heads/master.zip",
+      "git": "https://github.com/zhouyunfeng325/dsh-purge-1171.git"
     }
   },
   "publishConfig": {
