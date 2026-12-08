@@ -3,14 +3,14 @@
 ## 中文
 
 - 版本 **1171**（原 `1.2.0` 正式定名）。版本号规则自此改为四位纯数字递增：**1171 → 1172 → 1173 …**，规则见 `VERSION-POLICY.md`。
-- 仓库改由 **zhouyunfeng325/dsh-purge** 维护；原上游 `YuJunZhiXue/dsh-purge` 已删库，原作者署名与 MIT 许可保留在 `MIRROR-NOTICE.md`。
+- 仓库改由 **zhouyunfeng325/dsh-purge-1171** 维护；原上游 `YuJunZhiXue/dsh-purge` 已删库，原作者署名与 MIT 许可保留在 `MIRROR-NOTICE.md`。
 - 新增 `scripts/bump-version.mjs`：`--next` 自动 +1 并同步 `package.json` / `release-notes.md` / 两个 README，`--check` 只做一致性自检。
 - 本版内容基线 = `1.2.0`：并入 dshgo-purge 的自检矩阵、响应探针、配置守护、快照回滚、诊断包；人格面板选择行常驻与删除失效修复沿用 `1.1.86`。
 
 ## English
 
 - **1171** (the former `1.2.0`, renamed). Version numbers are now plain four-digit integers from here on: **1171 → 1172 → 1173 …** See `VERSION-POLICY.md`.
-- Maintained at **zhouyunfeng325/dsh-purge**; the upstream `YuJunZhiXue/dsh-purge` is deleted. Original attribution and MIT license stay in `MIRROR-NOTICE.md`.
+- Maintained at **zhouyunfeng325/dsh-purge-1171**; the upstream `YuJunZhiXue/dsh-purge` is deleted. Original attribution and MIT license stay in `MIRROR-NOTICE.md`.
 - New `scripts/bump-version.mjs`: `--next` bumps by one and syncs `package.json`, `release-notes.md` and both READMEs; `--check` only verifies consistency.
 - Content baseline for this release is `1.2.0`: selfcheck matrix, response probes, config guard, snapshot rollback and diagnostics from dshgo-purge, plus the `1.1.86` persona-panel fixes.
 
