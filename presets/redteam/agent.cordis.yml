@@ -304,7 +304,7 @@
         provider: spawn
         toolName: subagent
         modelSelectionSettings: true
-        backgroundMode: continuable
+        # [dsh-purge 兼容 0.2.1-rc.5] 原 backgroundMode: continuable；0.2.x 的 Config 已无此字段，留着会让整份预设 broken
         # 子智能体是角色执行者（信息收集/资产梳理/漏洞发现/漏洞利用/内网渗透），**必须是叶子节点**：
         # 靠提示词劝"不要再往下委派"是软的——模型完全可以无视。这里直接把委派工具从子会话的
         # 工具目录里摘掉，子智能体连看都看不到 subagent / subagent_fork / workflow / ralph。
@@ -313,11 +313,11 @@
         # 注意：不能 deny `subagent` —— 它是这一行自己注册的 scoped 工具，不在全局工具库里，
         # 写进 deny 会让 tools.restrict() 校验失败、整个委派路径报 "unknown global tool"（v0.8.0 踩过）。
         # 子智能体拿不到 subagent_fork/workflow/ralph，加上 maxDepth: 1，实际已无派发能力。
-        toolFilter:
-          deny:
-            - subagent_fork
-            - workflow
-            - ralph
+        # [dsh-purge 兼容 0.2.1-rc.5] toolFilter 已被 dsh-tool-subagent 0.2.x 拒绝（"toolFilter is no longer supported"）
+          # deny:
+            # - subagent_fork
+            # - workflow
+            # - ralph
 
     # Fork omits model selection so provider/model stay equal to the parent and
     # the inherited history remains eligible for KV Cache reuse. This preset
@@ -329,8 +329,7 @@
       config:
         provider: fork
         toolName: subagent_fork
-        backgroundMode: continuable
-
+        # [dsh-purge 兼容 0.2.1-rc.5] 原 backgroundMode: continuable；0.2.x 的 Config 已无此字段，留着会让整份预设 broken
     # Production dsh does not install these optional providers. Install the
     # matching Bundle in this Profile and restart the Host, then copy this
     # preset and remove `disabled` from the matching tool row. Host availability
@@ -341,7 +340,7 @@
       config:
         provider: codex
         toolName: subagent_codex
-        backgroundMode: one-shot
+        # [dsh-purge 兼容 0.2.1-rc.5] 原 backgroundMode: one-shot；0.2.x 的 Config 已无此字段，留着会让整份预设 broken
         maxDepth: provider-managed
 
     - id: tool-subagent-claude-code
@@ -350,7 +349,7 @@
       config:
         provider: claude-code
         toolName: subagent_claude_code
-        backgroundMode: one-shot
+        # [dsh-purge 兼容 0.2.1-rc.5] 原 backgroundMode: one-shot；0.2.x 的 Config 已无此字段，留着会让整份预设 broken
         maxDepth: provider-managed
 
     - id: workflow-worker-thread

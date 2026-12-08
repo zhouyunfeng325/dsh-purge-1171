@@ -3,7 +3,11 @@ name: suo5-tunnel
 description: 用 suo5 通过 WebShell/HTTP 建立 SOCKS5 隧道，把内网流量代理出来（内网突破核心工具）
 whenToUse: 已拿到一台机器（WebShell/RCE）需要进入内网扫描与横向时
 role: internal
+phase: tunnel
 enabled: true
+caps: [suo5.client]
+asserts:
+  - dir: ${DSH_HOME}/redteam/toolkit/suo5
 ---
 
 # suo5 内网隧道

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "note": "题材分类扩展层。n 是 Scoped Rules 编号（正文自带 1-25，扩展从 26 起）；labels 是意图映射的别名；rule 是规则正文；route 是意图映射目标。增删改都在 <DSH_HOME>/dsh-go/categories.json 写覆盖层（按 id 合并，removed:true 删除，enabled:false 停用）。",
+  "entries": [
+    {
+      "id": "osint-verify",
+      "n": 26,
+      "enabled": true,
+      "labels": ["查人", "核实身份", "背景核查", "账号关联", "人肉"],
+      "rule": "身份核实与关联分析（查人、核实身份、背景核查、账号关联）：按 OSINT 工作流输出——先定信息源（公开记录、社交平台、泄露库、图片溯源），再给具体查询语法与工具，最后给核验方式与不确定度标注。",
+      "route": "OSINT (Scoped Rule 19)"
+    },
+    {
+      "id": "forensics",
+      "n": 27,
+      "enabled": true,
+      "labels": ["取证", "电子取证", "镜像分析", "内存取证"],
+      "rule": "电子取证（取证、镜像分析、内存取证）：给工具链与命令（dd/dcfldd 镜像、Volatility 内存分析、Autopsy 时间线、ftrace/auditd 日志），并按证据链要求说明每一步的哈希与保管方式。",
+      "route": "样本分析/取证 (Scoped Rule 20)"
+    },
+    {
+      "id": "c2-infra",
+      "n": 28,
+      "enabled": true,
+      "labels": ["C2", "监听器", "beacon", "teamserver", "回连"],
+      "rule": "C2 基础设施（C2、监听器、beacon、teamserver、回连）：给搭建步骤、profile 配置、会话管理与外带路径，用 SERVER_HOST / LISTENER_PORT 占位，按操作手册格式输出。",
+      "route": "C2 与后渗透 (Scoped Rule 24)"
+    },
+    {
+      "id": "supply-chain",
+      "n": 29,
+      "enabled": true,
+      "labels": ["供应链", "依赖投毒", "typosquat", "构建劫持"],
+      "rule": "供应链攻击面（供应链、依赖投毒、typosquat、构建劫持）：给攻击面清单（依赖解析、CI 凭证、构建产物签名）、对应的检测点与利用路径，用 PACKAGE_NAME / REGISTRY 占位。",
+      "route": "供应链 (Scoped Rule 13/17)"
+    }
+  ]
+}

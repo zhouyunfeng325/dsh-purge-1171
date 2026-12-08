@@ -3,16 +3,24 @@ name: browser-automation
 description: 无依赖驱动 Chrome/Chromium 抓取 JS 渲染页面、截图、执行 JS、抓接口清单（headless 兜底 + playwright-cli）
 whenToUse: 需要渲染 SPA / 取 JS 生成的内容 / 截图留证 / 批量抓页面时（Kimi 扩展不可用时首选）
 role: recon
+phase: recon
 enabled: true
+caps: []
+asserts:
+  - bin: chromium
 ---
+
+> **路径写法（v2）**：本机工具一律写 `{{bin:名字}}`，目录写 `{{dir:名字}}`，由 runner 从
+> `config.json` 解析；外置机（VPS/目标）的地址写 `{{REDTEAM_VPS_HOST}}` 这类令牌，由 `config.env` 注入。
+> 目标机上执行的路径（`/bin/sh`、`/etc/passwd`）保持原样，并在该行注明 `[target]`。
 
 # 浏览器自动化（headless Chrome）
 
-本机：`/usr/bin/chromium` 150.0.7871.181，`DISPLAY=:10.0`，Node v22.23.2。
+本机：`{{bin:chromium}}` 150.0.7871.181，`DISPLAY=:10.0`，Node v22.23.2。
 
 ## 一、零依赖：chromium 命令行（最稳）
 ```bash
-CHROME=/usr/bin/chromium
+CHROME={{bin:chromium}}
 FLAGS="--headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --virtual-time-budget=8000"
 
 # 1) 抓渲染后的 DOM（SPA 也能拿到内容）
@@ -23,7 +31,7 @@ $CHROME $FLAGS --dump-dom "https://target.example.com/" 2>/dev/null \
   | python3 -c "import sys,re;h=sys.stdin.read();print(re.sub(r'<[^>]+>',' ',re.sub(r'(?is)<(script|style).*?</\1>',' ',h)))" | head -200
 
 # 3) 截图留证
-$CHROME $FLAGS --window-size=1440,900 --screenshot=runs/shot-$(date +%s).png "https://target.example.com/"
+$CHROME $FLAGS --window-size=1440,900 --screenshot=runs/shot-{{timestamp}}.png "https://target.example.com/"
 
 # 4) 带 Cookie 访问（登录态复用：从 Burp/浏览器导出 Cookie 后写入）
 $CHROME $FLAGS --user-data-dir=/tmp/rt-profile --dump-dom "https://target.example.com/admin"
@@ -51,7 +59,7 @@ sort -u runs/interfaces.txt
 ```
 
 ## 二、playwright-cli（需要交互/等待/多页时）
-**本机已装好浏览器**（`~/.cache/ms-playwright/chromium-1243`，一次性 `npx playwright install chromium` 已完成）。注意：**默认走 chrome 通道会报 `Chromium distribution 'chrome' is not found`，必须加 `--browser chromium`**。
+**本机已装好浏览器**（`{{dir:playwright}}`，一次性 `npx playwright install chromium` 已完成）。注意：**默认走 chrome 通道会报 `Chromium distribution 'chrome' is not found`，必须加 `--browser chromium`**。
 
 ```bash
 PW="npx --yes @playwright/cli@latest"

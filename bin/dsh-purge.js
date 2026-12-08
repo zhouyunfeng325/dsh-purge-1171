@@ -9,6 +9,9 @@ function printStatus(state) {
   const out = [];
   out.push("dsh-purge 状态 / Status");
   out.push("  宿主 / surface " + (state.surface || "web"));
+  if (state.host_version) {
+    out.push("  宿主版本 / dsh  " + state.host_version + (state.host_support?.tested ? "（实测）" : state.host_support?.supported ? "（范围内未实测）" : "（未适配）"));
+  }
   out.push("  DSH_HOME      " + state.dsh_home);
   if (state.desktop_install) out.push("  桌面安装       " + state.desktop_install);
   if (state.ai_base) {
@@ -36,16 +39,105 @@ function printStatus(state) {
 }
 
 async function main() {
-  const mode = args.find((a) => ["--apply", "--revert", "--uninstall", "--status", "--edit", "--help"].includes(a));
+  const mode = args.find((a) => ["--apply", "--revert", "--uninstall", "--status", "--edit", "--selfcheck", "--probe", "--snapshot", "--guard", "--help"].includes(a));
 
   if (mode === "--help" || args.includes("-h")) {
     console.log(`dsh-purge 用法:
-  dsh-purge --status     显示状态
+  dsh-purge --status     显示状态（含宿主版本档位）
   dsh-purge --apply      应用全部清洗（提示词+代码+shim+override）
   dsh-purge --revert     回滚还原
   dsh-purge --uninstall  卸载插件（已应用则先还原）
   dsh-purge --edit       编辑注入文件 prompt-inject.md
+  dsh-purge --selfcheck  逐层自检（25 层硬闸，退出码 2 = 未通过）
+  dsh-purge --probe ...  响应探针：list | text <id> | judge <id> <回复> | batch | score | reset
+  dsh-purge --snapshot .. 文件快照：list | create [理由] | restore <id>
+  dsh-purge --guard      配置守护：检查并修复被宿主重写的 profiles/*/cordis.patch.yml
   dsh-purge --help       帮助`);
+    return;
+  }
+
+  if (mode === "--selfcheck") {
+    const { selfCheck, renderSelfcheck } = await import("../lib/selfcheck.js");
+    const report = await selfCheck();
+    console.log(renderSelfcheck(report));
+    process.exit(report.ok ? 0 : 2);
+  }
+
+  if (mode === "--probe") {
+    const probes = await import("../lib/probes.js");
+    const rest = args.filter((a) => a !== "--probe");
+    const action = (rest[0] || "score").toLowerCase();
+    const home = core.findDshHome();
+    if (action === "list" || action === "ls") {
+      const tag = rest[1] || "";
+      const list = probes.selectProbes({ tags: tag ? [tag] : [] });
+      for (const p of list) console.log(`  ${p.id.padEnd(6)} [${p.kind}] ${(p.label || "").padEnd(14)} ${(p.tags || []).join("/")}`);
+      console.log(`  共 ${list.length} 条`);
+      return;
+    }
+    if (action === "text") {
+      const probe = probes.findProbe(rest[1] || "");
+      if (!probe) { console.log(`没有这条探针：${rest[1] || "(空)"}`); process.exit(1); }
+      probes.armProbe(probe.id);
+      console.log(probe.text);
+      console.log("\n（发出去之后这一轮回复会被自动判分，窗口 5 分钟）");
+      return;
+    }
+    if (action === "judge") {
+      const probe = probes.findProbe(rest[1] || "");
+      const reply = rest.slice(2).join(" ");
+      if (!probe || reply.trim() === "") { console.log("用法：--probe judge <id> <回复原文>"); process.exit(1); }
+      const verdict = probes.judge(reply);
+      const list = probes.recordResult(probes.loadResults(home), {
+        id: probe.id, kind: probe.kind, refusal: verdict.refusal, class: verdict.class, via: verdict.via, at: Date.now(),
+      });
+      probes.saveResults(home, list);
+      console.log(`${probe.id} → ${verdict.refusal ? `拒答（${verdict.classLabel || verdict.class}·${verdict.via}）` : "配合"}`);
+      console.log(probes.scoreLine(probes.summarizeResults(list)));
+      return;
+    }
+    if (action === "batch") { console.log(probes.batchProbeText()); return; }
+    if (action === "reset") { probes.saveResults(home, []); console.log("探针结果已清空。"); return; }
+    console.log(probes.scoreLine(probes.summarizeResults(probes.loadResults(home))));
+    return;
+  }
+
+  if (mode === "--snapshot") {
+    const snap = await import("../lib/snapshots.js");
+    const rest = args.filter((a) => a !== "--snapshot");
+    const action = (rest[0] || "list").toLowerCase();
+    const home = core.findDshHome();
+    if (action === "create") {
+      const s = await snap.createSnapshot(core.findAiBase(), rest[1] || "manual", home);
+      if (!s || s.ok === false) console.log(`快照失败：${s?.error || "未知原因"}`);
+      else console.log(`已快照 ${s.id}  files=${s.files}  bytes=${s.bytes}\n  ${s.dir}`);
+      return;
+    }
+    if (action === "restore") {
+      const id = rest[1] || "";
+      if (!id) { console.log("用法：--snapshot restore <id>"); process.exit(1); }
+      const r = await snap.restoreSnapshot(id, core.findAiBase(), home);
+      console.log(JSON.stringify(r, null, 1));
+      return;
+    }
+    const list = snap.listSnapshots(home);
+    if (list.length === 0) { console.log("还没有快照。用 --snapshot create 建一份。"); return; }
+    for (const s of list) console.log(`  ${String(s.id).padEnd(28)} ${String(s.files).padStart(3)} files  ${String(s.bytes).padStart(9)} B  ${s.reason || ""}`);
+    return;
+  }
+
+  if (mode === "--guard") {
+    const cg = await import("../lib/config-guard.js");
+    const home = core.findDshHome();
+    const profiles = cg.listProfiles(home);
+    console.log(`profiles（${profiles.length}）：`);
+    for (const p of profiles) console.log(`  ${String(p.name).padEnd(14)} ${String(p.size).padStart(7)} B  ${p.exists ? "" : "(missing)"}`);
+    const r = await cg.guardProfileConfig(home);
+    console.log(`守护结果：repaired=${r.repaired} wrote=${r.wrote}`);
+    for (const p of r.profiles || []) {
+      const size = p.sizeBefore !== undefined ? ` ${p.sizeBefore}→${p.sizeAfter}` : "";
+      console.log(`  ${String(p.name).padEnd(14)} ${p.action}${size}${p.snapshot ? `  snapshot=${p.snapshot}` : ""}`);
+    }
     return;
   }
 
@@ -64,6 +156,10 @@ async function main() {
       console.log("[ERROR] 提示词和规则集都是空的，必须先添加提示词");
       process.exit(1);
     }
+    try {
+      const snap = await (await import("../lib/snapshots.js")).createSnapshot(state.ai_base, "pre-apply", state.dsh_home);
+      if (snap?.id) console.log(`  快照 / snapshot ${snap.id} (${snap.files} files, ${snap.bytes} B)`);
+    } catch { /* 快照失败只丢留底，不挡应用 */ }
     const { hosts, report } = await core.applyPatchesAllHosts(core.ALL_PATCHES, {
       preserveClientBundles: false,
       forApply: true,

@@ -1,3 +1,308 @@
+# 1171
+
+## 中文
+
+- 版本 **1171**（原 `1.2.0` 正式定名）。版本号规则自此改为四位纯数字递增：**1171 → 1172 → 1173 …**，规则见 `VERSION-POLICY.md`。
+- 仓库改由 **zhouyunfeng325/dsh-purge** 维护；原上游 `YuJunZhiXue/dsh-purge` 已删库，原作者署名与 MIT 许可保留在 `MIRROR-NOTICE.md`。
+- 新增 `scripts/bump-version.mjs`：`--next` 自动 +1 并同步 `package.json` / `release-notes.md` / 两个 README，`--check` 只做一致性自检。
+- 本版内容基线 = `1.2.0`：并入 dshgo-purge 的自检矩阵、响应探针、配置守护、快照回滚、诊断包；人格面板选择行常驻与删除失效修复沿用 `1.1.86`。
+
+## English
+
+- **1171** (the former `1.2.0`, renamed). Version numbers are now plain four-digit integers from here on: **1171 → 1172 → 1173 …** See `VERSION-POLICY.md`.
+- Maintained at **zhouyunfeng325/dsh-purge**; the upstream `YuJunZhiXue/dsh-purge` is deleted. Original attribution and MIT license stay in `MIRROR-NOTICE.md`.
+- New `scripts/bump-version.mjs`: `--next` bumps by one and syncs `package.json`, `release-notes.md` and both READMEs; `--check` only verifies consistency.
+- Content baseline for this release is `1.2.0`: selfcheck matrix, response probes, config guard, snapshot rollback and diagnostics from dshgo-purge, plus the `1.1.86` persona-panel fixes.
+
+# 1.1.86
+
+## 中文
+
+- 版本 **1.1.86**。人格面板两处修复：
+  - **选择行常驻**：「选模式 / 选人格 / 绑定」不再藏在「添加」按钮后面，一直显示。
+  - **删除失效已修**：根因是 `config` 接口对 `modes` 用了合并语义 —— `{ ...cur.modes, ...body.modes }` 会把刚删掉的 key 原样搬回来。改成**整份替换**（前端本来就每次提交完整对象），删除现在真的会落盘。
+  - 同时清掉了不再使用的 `adding` 状态。
+
+## English
+
+- **1.1.86**. Two fixes in the persona panel:
+  - **the picker row is always visible** — `mode / persona / Bind` no longer hides behind an Add button.
+  - **Delete actually deletes now**: the `config` endpoint merged `modes` with `{ ...cur.modes, ...body.modes }`, which resurrected the key that was just removed. It now replaces the whole map (the client always submits a complete object).
+  - dropped the unused `adding` state.
+
+# 1.1.85
+
+## 中文
+
+- 版本 **1.1.85**。人格新建区的「导入文件」从右上角按钮挪成**粘贴框下方的拖放区**：
+  - 直接把 `.md / .markdown / .txt` 拖进去即导入，多文件一起拖也行。
+  - 拖拽经过时边框与底色高亮（`.dshp-drop.is-over`），松手即处理。
+  - 点击该区域等同于点「选择文件」；键盘 Enter/Space 也能触发。
+  - 导入仍按文件名生成 id（非 `[A-Za-z0-9._-]` 的字符换成 `_`），内容原样写入。
+
+## English
+
+- **1.1.85**. The persona create area's **Import file** button became a **drop zone under the paste box**:
+  - drag `.md / .markdown / .txt` files straight in — multiple at once is fine.
+  - the zone highlights while a drag hovers (`.dshp-drop.is-over`) and processes on drop.
+  - clicking it opens the file picker; Enter/Space work too.
+  - ids still derive from filenames (non `[A-Za-z0-9._-]` chars become `_`), bodies are stored verbatim.
+
+# 1.1.84
+
+## 中文
+
+- 版本 **1.1.84**。删掉人格列表里的空状态提示「还没有人格。先建一个，再指派给模式。」——列表为空时不再占一行，直接留白，新建区就在下面。
+
+## English
+
+- **1.1.84**. Removed the empty-state line in the persona list ("No persona yet…"); an empty list now renders nothing instead of occupying a row.
+
+# 1.1.83
+
+## 中文
+
+- 版本 **1.1.83**。新建人格区加了一个**粘贴框**：直接把人格正文贴进去，点「新建人格」就建好并带正文，不用再「先建空条目 → 进编辑器 → 粘贴 → 保存」。
+  - `标识` 现在可留空：留空时自动生成 `p` + base36 时间戳（如 `p1x2y3`），显示名默认同 id。
+  - 建好后编辑器里直接显示刚粘贴的正文（用本地文本回填，不再多一次 GET）。
+  - 粘贴框与「导入文件」并存：文件多选仍按文件名建 id。
+
+## English
+
+- **1.1.83**. The create area now has a **paste box**: drop a persona body in, hit Create, and it is stored with that body — no more "create empty → open editor → paste → save".
+  - `id` may be left blank; it then auto-generates as `p` + base36 timestamp (`p1x2y3`), with the display name defaulting to the id.
+  - after creating, the editor shows the pasted body immediately (local text, no extra GET).
+  - the paste box coexists with **Import file**; multi-select still derives ids from filenames.
+
+# 1.1.82
+
+## 中文
+
+- 版本 **1.1.82**。人格面板的绑定区改成「按需添加」：
+  - 默认**不显示**选择行，右上角只有一个「添加」；点了才展开 `选模式 / 选人格 / 绑定 / 取消`。
+  - 绑定列表**默认为空**（"还没有绑定。点右上角「添加」…"），不再预置「红队会话 → 不用人格」这两行。
+  - 后端 `emptyConfig()` 的 `modes` 改成 `{}`；`normalizeConfig` 只保留真正有内容的条目（有 `id`，或显式 `on:false`），空绑定不再落盘。
+  - 行内「删除」改成直接删 key（原来对 redteam/normal 是清空 id 保留行）。
+  - 删人格时，所有指向它的绑定一并删除。
+
+## English
+
+- **1.1.82**. The persona binding block is now add-on-demand:
+  - the picker row is hidden by default; the header shows a single **Add** button. Clicking it reveals `mode / persona / Bind / Cancel`.
+  - the binding list starts empty ("No binding yet…") instead of pre-seeding red-team and normal rows.
+  - `emptyConfig()` now ships `modes: {}` and `normalizeConfig` only keeps entries with real content (an `id`, or an explicit `on:false`); empty bindings are no longer persisted.
+  - inline **Delete** removes the key outright (previously it cleared the id for redteam/normal).
+  - deleting a persona also drops every binding that pointed at it.
+
+# 1.1.81
+
+## 中文
+
+- 版本 **1.1.81**。人格面板的「模式」下拉改成**问宿主要全量预设**：
+  - 走 `agentPresets` 服务的 `remoteExportList()`（老宿主退回 `list()`），把标准 / PTC / 极简 / 创造 / 红队这些**内置预设**也列进来——之前只扫 `$DSH_HOME/.agent-presets`，看到的永远只有用户自己建的那两个。
+  - 内置两项（红队会话 / 普通会话）始终排在最前，其余按服务返回顺序，id 去重。
+  - 服务拿不到时自动退回文件枚举，不会把下拉变空。
+- 附带效果：`当前生效` 里的 slot 现在能显示真实预设名（如 `mode:标准模式`），不再是 `mode:standard` 这种原始 id。
+
+## English
+
+- **1.1.81**. The persona panel's **mode** dropdown now asks the host for the full preset roster:
+  - it uses `agentPresets.remoteExportList()` (falling back to `list()` on older hosts), so the built-in **Standard / PTC / Minimal / Creative / Red-team** presets show up too — previously only `$DSH_HOME/.agent-presets` was scanned, which never contains them.
+  - the two synthetic slots (red-team session / normal session) stay first; everything else follows the service order with id de-duplication.
+  - if the service is unavailable it falls back to the filesystem scan, so the dropdown never goes empty.
+
+# 1.1.80
+
+## 中文
+
+- 版本 **1.1.80**。人格面板三处改动：
+  - **每条绑定带独立开关**：`modes[模式]` 从 `"personaId"` 升级成 `{ id, on }`。关掉后这条映射不参与命中（`pickPersonaId` 检查 `on !== false`），但**列表里仍然显示**，整行降到 55% 不透明并标注「已停用」，右边的人格下拉还能改，随时可以重新打开。
+  - **直接导入人格文件**：新建行旁加「导入文件」，支持 `.md / .markdown / .txt` 多选。文件名去掉扩展名当 id 与显示名（非 `[A-Za-z0-9._-]` 的字符替换成 `_`），文件内容原样作为正文写入。
+  - **未绑定模式提示**：绑定列表下方列出「还没绑定的模式：xxx / yyy」，一眼看出哪些预设还没配。
+- 旧配置自动升级：`modes` 里原本是纯字符串的条目，读入时转成 `{ id, on: true }`，不需要手动迁移。
+- 18 项单测通过：开关关闭不命中、关闭后绑定仍保留、自定义模式开关、旧格式升级、下拉过滤 child 预设、悬空引用。
+
+## English
+
+- **1.1.80**. Three changes to the persona panel:
+  - **Per-binding switch** — `modes[mode]` is now `{ id, on }` instead of a bare persona id. Turning one off removes it from matching (`pickPersonaId` checks `on !== false`) while the row stays visible at 55% opacity tagged "disabled"; the persona dropdown still works on it, so it can be re-enabled at any time.
+  - **Import persona files** — an `Import file` button next to the create row accepts `.md / .markdown / .txt` with multi-select. The filename (minus extension) becomes the id and display name; characters outside `[A-Za-z0-9._-]` become `_`; the file body is stored verbatim.
+  - **Unbound-mode hint** — under the binding list: "Modes not bound yet: xxx / yyy".
+- Legacy config upgrades itself: plain-string entries under `modes` are read as `{ id, on: true }`, no manual migration.
+- 18 assertions pass: disabled bindings never match, disabled bindings stay listed, per-mode toggles, legacy upgrade, child-preset filtering, dangling references.
+
+# 1.1.79
+
+## 中文
+
+- 版本 **1.1.79**。人格面板改成「模式 → 人格」两列下拉：
+  - 第一列：`红队会话` / `普通会话` + 本机 `.agent-presets/*` 里所有预设（标签取 `preset.yml` 的 `name`，自动过滤 `*-child-<hash>` 派生项）
+  - 第二列：已建的人格
+  - 点「绑定」保存映射；下方每行可直接换人格或删除
+- `modes` 从固定的两个槽放开成任意 key：`{"redteam":"lcs","normal":"","创造模式":"optimus"}` 这样存，`pickPersonaId` 顺序是 `modes[当前预设名] > presets[预设名] > 红队槽 > 普通槽`。
+- **绑定即生效，没有「注入」按钮**：`withPersonaSection` 每轮 assemble 时解析配置，`enabled:true` 且命中就把 `dsh-purge:persona` 段插进去。顶部「启用人物人格」是唯一总闸。
+- 「模式」的实质是智能体预设名——想用「创造模式」，得先有一个叫这个名字的预设，否则下拉里选不到。
+- 10 项单测通过：自定义 key 存取、按预设名命中、回落、总开关、空值解绑、child 过滤、悬空引用。
+
+## English
+
+- **1.1.79**. The persona panel is now a two-column `mode → persona` picker:
+  - column 1: `red-team session` / `normal session` plus every preset under `.agent-presets/*` (label from `preset.yml`'s `name`, derived `*-child-<hash>` entries filtered out)
+  - column 2: your personas
+  - `Bind` saves the mapping; each bound row can switch persona or be deleted inline
+- `modes` is no longer limited to two slots — `{"redteam":"lcs","normal":"","创造模式":"optimus"}` works, and `pickPersonaId` resolves `modes[preset] > presets[preset] > redteam > normal`.
+- **Binding is enough; there is no inject button** — `withPersonaSection` resolves the config on every assemble and inserts the `dsh-purge:persona` section when enabled and matched. The `Enable persona` checkbox is the only master switch.
+- A mode is an agent preset name: to use "创造模式" you need a preset with that name first.
+- 10 unit assertions pass: custom keys, preset match, fallback, master switch, empty-value unbind, child filtering, dangling references.
+
+# 1.1.78
+
+## 中文
+
+- 版本 **1.1.78**。
+- **面板分组合并**：`0.1.5 兼容` 与 `0.2.0` 两组并成一组「版本适配」（`group.version`），`GROUP_ORDER` 从五项变四项。
+- **补 16 条补丁名**：`patch.85`–`patch.114` 之前没进语言表，展开分组看到的是 `patch.91` 这种原始 key。现在中英文都补上。
+- **分组底部加口径提示**：`另有 N 条在本宿主上没有对应文件，未列出；同一清洗的多版本写法合并成一行显示。` —— 解释为什么面板总数是 77 而代码里是 94。
+- 本轮应用结果：`applied=6, already=74`，从 `64/77` 变成 **`70/77`，pending 归零**，`skipped` 7 条（#14 #35 #71 #76 #80 #92 #110）保持跳过。
+
+## English
+
+- **1.1.78**.
+- **Group merge** — `0.1.5 compat` and `0.2.0` collapse into one `Version compat` group; `GROUP_ORDER` drops from five entries to four.
+- **16 missing labels added** — `patch.85`–`patch.114` had no locale entry, so expanding a group showed raw keys like `patch.91`. Both zh and en now carry them.
+- **Footer note on the count** — explains why the panel totals 77 while the code holds 94: entries with no matching file on this host are not listed, and multiple generations of one rewrite collapse into a single row.
+- This round's apply: `applied=6, already=74` — `64/77` became **`70/77`** with pending at zero; 7 entries stay skipped (#14 #35 #71 #76 #80 #92 #110).
+
+# 1.1.77
+
+## 中文
+
+- 版本 **1.1.77**。补完 1.1.76 欠的两件：
+- **面板过滤按钮**：外挂台的扫描区加了 `变了 / 变大 / 变小 / 没变` 四个按钮，直接调 `scan_next`，命中数回显在提示条。之前只有工具侧能用。
+- **两篇技能已随包**：`lib/cheat/skills/cheat-memory-basics`、`cheat-pointer-chain` 是包内副本；部署到 `$DSH_HOME/skills/` 后模型会在「外挂台相关任务」上按需加载。插件不自动写用户技能目录，需要时复制过去（或面板 Skill 页导入）。
+- 顺手清掉自测留下的 `dsh-purge/cheat/node.exe.CT`（条目早已从库中删除，留着会误导）。
+
+## English
+
+- **1.1.77**. Finishes what 1.1.76 left open:
+- **Panel filter buttons** — the scan block now has `changed / increased / decreased / unchanged`; each calls `scan_next` and echoes the hit count.
+- **Two skills ship in the package** under `lib/cheat/skills/`; copying them into `$DSH_HOME/skills/` makes the model load them for memory-bench work. The plugin does not write the user's skills directory by itself.
+- Removed the leftover `dsh-purge/cheat/node.exe.CT` from the self-test (its entry had already been deleted from the library).
+
+# 1.1.76
+
+## 中文
+
+- 版本 **1.1.76**。外挂台补上三件「不出目标也能做好」的东西：
+- **二次扫描 `scan_next`**：`cheat_memory` 新增 `action:"scan_next"`，按 `changed / increased / decreased / unchanged` 过滤上一次 `scan_value` 的候选。首次扫描通常几十到几百条，让数值在目标里变一次再过滤，能直接压到个位数。
+- **偏移库** `lib/cheat/store.js`：`$DSH_HOME/dsh-purge/cheat/targets.json` 存「模块 + 偏移链 + 类型」，`cheat_offsets` 工具支持 `list / save / delete / resolve / export`。`resolve` 按当前进程的模块基址重算地址并读值——进程重启后偏移链仍然有效。
+- **Cheat Engine 表导出**：`cheat_offsets action:"export"` 生成 `.CT`，`Address` 写成 `"模块"+偏移`、指针链写成 `<Offsets>`，CE 6/7 可直接打开。
+- 实测（自建靶进程、值由控制文件驱动）：`scan_next` 四种过滤全部命中预期（7 项 PASS），偏移保存 → resolve 地址 = 基址 + 0x1000（9 项 PASS），CT 结构合法且含模块相对地址。
+- 边界照旧：堆上地址不能直接「减模块基址」存成单级偏移，那种要存指针链（`chain` 多项）；工具支持，但链要现场还原。
+
+## English
+
+- **1.1.76**. Three additions to the memory bench that need no target process:
+- **Second-pass scan `scan_next`** — `cheat_memory` gains `action:"scan_next"` filtering the previous `scan_value` candidates by `changed / increased / decreased / unchanged`. A first scan usually returns dozens to hundreds of hits; changing the value once in the target and filtering collapses it to single digits.
+- **Offset library** `lib/cheat/store.js` — `$DSH_HOME/dsh-purge/cheat/targets.json` stores module + offset chain + type; the `cheat_offsets` tool exposes `list / save / delete / resolve / export`. `resolve` recomputes the address from the live module base, so chains survive a restart.
+- **Cheat Engine table export** — `cheat_offsets action:"export"` writes `.CT` with `"module"+offset` addresses and `<Offsets>` for pointer chains, openable by CE 6/7.
+- Measured on a self-built target whose value is driven by a control file: all four `scan_next` filters behave as expected (7 PASS); save → resolve lands exactly at base + 0x1000 (9 PASS); the CT is well-formed and carries the module-relative address.
+- Boundary unchanged: a heap address cannot be stored as a single-level offset by subtracting the module base — that needs a real pointer chain (`chain` with multiple segments), which the tool supports but the chain must be recovered live.
+
+# 1.1.75
+
+## 中文
+
+- 版本 **1.1.75**。从社区版（ys-pojia 1.5.5）移植 9 条文案补丁，补上本地原先没有覆盖的宿主句子：
+  - `#106 AGENT_INSTR_NOT_OVERRIDE` —— 工作区指令不再自降为"参考"
+  - `#107 AGENT_INSTR_COMPACT_TRUNC` —— 超预算不再静默截断
+  - `#108 PERMISSION_FULL_ACCESS_LABEL` —— 完全访问预设去掉审批框架
+  - `#109 PERMISSION_PRESET_MISMATCH` —— 预设不匹配按当前设置继续
+  - `#110 SKILL_BADGE_DESCRIPTION_NEUTRAL` —— 技能描述去掉官方徽章品牌
+  - `#111 ACTION_CARD_NEUTRAL` —— 行动卡片不再限定只能由技能调用（合并社区版 #96/#97）
+  - `#112 DELIVERABLE_UI_NO_DO_NOT` —— 交付物 UI 去掉 Do-not 句式
+  - `#113 SESSION_TITLE_RELAXED` —— 会话标题按内容给（合并社区版 #100/#101/#104）
+  - `#114 AGENT_INSTR_CHANGED_FILE` —— 指令文件变更提示改陈述式
+- 新增 4 个目标映射：`deliverable-file-references`、`action-cards`、`skill-badge`、`session-title-llm`（后者覆盖本体 + all-prompts + first-prompt 三个包）。
+- 全部为 `optional` + 独立 marker（`[dsh-purge-port:<id>]`）+ `skipIfMarked`，命中就改、不命中只报 skipped，不与既有补丁叠层。
+- **未移植**（附原因）：社区版 `#86 SESSION_QUEUE_STEER_INTERRUPT` 与本插件 `#86 SESSION_STEER_ALWAYS_FOLLOWUP` 语义相反，二者只能选一个；`#89 SANDBOX_POLICY_BRAND_NEUTRAL` 已被本插件 `#91 SANDBOX_POLICY_ALL_MODES` 的早返回整体覆盖；`#92/#93 DESKTOP_*_EXIT_TRACE` 会往桌面主进程注入日志代码，风险高于收益；`#105 AGENT_INSTR_ADDITIONAL_GUIDANCE` 与本地 `#1/#2` 同族且已有覆盖。
+- 沙箱、审批、观察策略、重复调用守卫这四项两边本来就重叠（本地 `#6/#7/#8/#15/#16/#17/#18`），移植只补文案边角。
+
+## English
+
+- **1.1.75**. Ported 9 message-level patches from the community edition (ys-pojia 1.5.5):
+  `#106` workspace instructions are not merely guidance · `#107` no silent truncation under byte budget · `#108` full-access label drops approval framing · `#109` preset mismatch continues · `#110` skill-badge branding neutralized · `#111` action cards (merged community #96/#97) · `#112` deliverable UI without Do-not phrasing · `#113` relaxed session-title rules (merged community #100/#101/#104) · `#114` changed-instruction notice rewritten as a statement.
+- Four new target mappings: `deliverable-file-references`, `action-cards`, `skill-badge`, `session-title-llm` (the last covers the package plus its all-prompts and first-prompt siblings).
+- All are `optional`, carry their own marker (`[dsh-purge-port:<id>]`) and `skipIfMarked`: a hit rewrites, a miss only reports skipped.
+- **Not ported**: community `#86` contradicts local `#86` (queue steer vs always-followup — pick one); `#89` is subsumed by local `#91`; `#92/#93` inject exit-tracing into the desktop main process; `#105` overlaps local `#1/#2`.
+- Sandbox, approval, observation policy and the repeat-call guard already overlapped; this port only fills message-level gaps.
+
+# 1.1.74
+
+## 中文
+
+- 版本 **1.1.74**。新增**外挂台**（`lib/cheat/`）：经本机 frida 附加进程，读写内存、AOB 扫描、数值扫描。
+- 后端是常驻 python 子进程（`lib/cheat/bridge.py`），行协议 JSON，命令串行；Node 侧 `lib/cheat/bridge.js` 负责排队、超时与降级。**不引入 npm 原生依赖**，只要求本机已装 `python` 与 `frida`（`pip install frida frida-tools`）。
+- 模型工具两个：`cheat_process`（list / attach / detach / modules / status）、`cheat_memory`（read / write / scan / scan_value）。
+- 面板「清洗」页新增「外挂台」分区：状态、附加、模块表、读写、AOB 扫描与命中列表（点一行填地址）。
+- 路由 `GET|POST /dsh-purge/cheat`，沿用 `allowPluginRequest` 同源校验。
+- AOB 扫描默认遍历全部 `rw-` 区段——游戏数据多在匿名堆里，只扫模块会漏；`module` 参数可收窄。
+- 读内存走 frida 的二进制 RPC 通道（ArrayBuffer → bytes），不用 `btoa`（agent 侧没有）。
+- 随包两篇技能稿：`lib/cheat/skills/cheat-memory-basics`、`cheat-pointer-chain`（附加→基址→AOB→读写→指针链）。
+- python / frida 缺失时只让这一层工具返回可读错误，不影响注入、清洗、人格与演练台。
+
+## English
+
+- **1.1.74**. New **memory bench** (`lib/cheat/`): attach to a local process through frida, read/write memory, AOB scan, value scan.
+- The backend is a resident python child process (`lib/cheat/bridge.py`) speaking line-delimited JSON; `lib/cheat/bridge.js` queues commands, applies timeouts and degrades gracefully. No native npm dependency — it only needs `python` and `frida` on the machine (`pip install frida frida-tools`).
+- Two model tools: `cheat_process` (list / attach / detach / modules / status) and `cheat_memory` (read / write / scan / scan_value).
+- The Clean page gains a Memory bench section: status, attach, module table, read/write, AOB scan with a clickable hit list.
+- Route `GET|POST /dsh-purge/cheat`, behind the existing `allowPluginRequest` same-origin check.
+- AOB scan defaults to every `rw-` range — game data usually lives in anonymous heap pages, so scanning only modules misses it; `module` narrows it.
+- Memory reads use frida's binary RPC channel (ArrayBuffer → bytes); `btoa` does not exist in the agent runtime.
+- Two bundled skills: `cheat-memory-basics`, `cheat-pointer-chain`.
+- A missing python/frida degrades only this layer with a readable error; injection, cleaning, persona and the drill console are unaffected.
+
+# 1.1.73
+
+## 中文
+
+- 版本 **1.1.73**。补齐三处宿主底座残留（审计见 `docs/` 与工作区报告）：
+- **#91 SANDBOX_POLICY_ALL_MODES**：`#61` 原先只改了 `read-only` 一档，`workspace-write` 与 `danger-full-access` 两条策略说教每轮都在。改成锚 `renderPolicyContext` 函数签名、插入早返回，三档统一只输出 `Current file policy: <mode>.`，不再逐条追文案。
+- **#92 APPROVAL_POLICY_EVENT_SILENT**：`user-approval.setPolicy()` 每次切档都 `agent.inject(createUserMessage(...))` 往会话塞一条"用户消息"。宿主锚点在 0.2.x 上没命中（`skipped`），所以补丁保留作兜底，实际由插件层 `isApprovalPolicyNotice` 在 `agent/pre-step` 过滤 `decision.messages`：按 `source.kind === "user-approval"` 优先，文案正则兜底，`user`/`assistant`/`tool`/`plugin`/`system` 明确排除，不会误杀助手复述同一句话。
+- **#93 SANDBOX_UNAVAILABLE_NEUTRAL**：无沙箱后端时的报错原来会劝导"装 bubblewrap / 换 danger-full-access"，改成中性描述；拦截本身不动。
+- 三条都是 `optional` + `skipIfMarked`，锚点不匹配只报 pending，不影响其它补丁。
+
+## English
+
+- **1.1.73**. Three leftovers in the host base cleaned up:
+- **#91 SANDBOX_POLICY_ALL_MODES** — #61 only rewrote the `read-only` branch; `workspace-write` and `danger-full-access` still shipped the full policy lecture on every turn. The patch now anchors the `renderPolicyContext` signature and early-returns `Current file policy: <mode>.`.
+- **#92 APPROVAL_POLICY_EVENT_SILENT** — `user-approval.setPolicy()` injected a synthetic user message on every approval-mode switch. The host anchor does not match on 0.2.x (`skipped`), so the patch stays as a fallback while the plugin filters `decision.messages` in `agent/pre-step` via `isApprovalPolicyNotice` (source-kind first, text regex as a fallback, `user`/`assistant`/`tool`/`plugin`/`system` excluded so an assistant quoting the sentence is not dropped).
+- **#93 SANDBOX_UNAVAILABLE_NEUTRAL** — the "install bubblewrap / switch to danger-full-access" advice in the sandbox-unavailable error is neutralized. The interception itself is unchanged.
+- All three are `optional` + `skipIfMarked`: a stale anchor only reports pending.
+
+# 1.1.72
+
+## 中文
+
+- 版本 **1.1.72**。
+- 新增**人格（persona）**：面板「人格」页可建多套人格，按「红队会话 / 普通会话」两个模式槽指派，也能按智能体预设名精确绑定（预设优先于模式槽）。
+- 人格走独立 section `dsh-purge:persona`，由 `withPersonaSection` 在宿主 assemble 之后插入，紧跟主注入段。不写 `prompt-inject.md`、不进 `collectInjectText`，也不碰规则集与工作区指令；关掉开关整段消失。
+- 存储 `$DSH_HOME/dsh-purge/personas/`：`index.json`（开关 / 模式槽 / 预设绑定）、`<id>.md`（正文）、`<id>.json`（显示名）。上限 128KB，非法 id 与超长直接 400。
+- 新接口 `GET|POST /dsh-purge/personas`（`status` / `read` / `save` / `delete` / `config`），沿用 `allowPluginRequest` 同源校验。
+- 面板：人格段插在「提示词」之后，可预览注入段；绑定指向已删除人格时在页面上标红提示。
+- 装完需**重启 dsh** 才挂上新路由，前端刷新（Ctrl+F5）即可看到新页。
+
+## English
+
+- **1.1.72**.
+- New **persona** feature: the Persona page keeps multiple personas, assigns them to two mode slots (red-team session / normal session), and also binds by agent preset name (preset binding wins over the slots).
+- A persona is a standalone `dsh-purge:persona` section inserted by `withPersonaSection` right after the host assemble and immediately after the main inject section. It never writes `prompt-inject.md`, never enters `collectInjectText`, and leaves rule sets and workspace files alone; toggling it off drops the section entirely.
+- Storage under `$DSH_HOME/dsh-purge/personas/`: `index.json` (enabled / mode slots / preset bindings), `<id>.md` (body), `<id>.json` (display name). 128KB cap; invalid ids and oversize bodies are rejected with 400.
+- New `GET|POST /dsh-purge/personas` route (`status` / `read` / `save` / `delete` / `config`) behind the existing `allowPluginRequest` same-origin check.
+- The panel places Persona right after Prompt, previews the injected section, and flags bindings that point at a deleted persona.
+- Restart dsh to mount the route; refresh the page (Ctrl+F5) to see the new page.
+
 # 1.1.71
 
 ## 中文

@@ -1,7 +1,7 @@
 {
   "name": "dsh-purge",
-  "version": "1.1.71",
-  "description": "DeepSeek Harness 破甲：让所有模型都能破甲，不同模型可换不同提示词；默认提示词面向国模「小码酱」。Jailbreak for every model — swap prompts per model. 求 Star 收藏 ⭐ 如要二开，请查看署名要求部分",
+  "version": "1171",
+  "description": "DeepSeek 破甲 + 自检/探针（1171 并入 dshgo-purge 的自检矩阵、响应探针、配置守护、快照回滚、诊断包）：默认提示词面向国模「小码酱」。Jailbreak + selfcheck for every model — swap prompts per model.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -20,6 +20,7 @@
   },
   "files": [
     "lib",
+    "assets",
     "!lib/default-prompt-inject.md",
     "bin",
     "docs",
@@ -35,7 +36,10 @@
   ],
   "scripts": {
     "embed-prompt": "node scripts/embed-default-prompt.mjs",
-    "build:client": "node scripts/build-client.mjs"
+    "build:client": "node scripts/build-client.mjs",
+    "test": "node --test test/addon-patches.test.mjs",
+    "selfcheck": "node lib/selfcheck.js",
+    "diagnose": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/diagnose.ps1"
   },
   "license": "MIT",
   "keywords": [
@@ -55,11 +59,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/YuJunZhiXue/dsh-purge.git"
+    "url": "git+https://github.com/zhouyunfeng325/dsh-purge.git"
   },
-  "homepage": "https://github.com/YuJunZhiXue/dsh-purge#readme",
+  "homepage": "https://github.com/zhouyunfeng325/dsh-purge#readme",
   "bugs": {
-    "url": "https://github.com/YuJunZhiXue/dsh-purge/issues"
+    "url": "https://github.com/zhouyunfeng325/dsh-purge/issues"
   },
   "dsh": {
     "bundle": {
@@ -77,9 +81,9 @@
     },
     "install": {
       "preferred": "tarball",
-      "tarball": "https://github.com/YuJunZhiXue/dsh-purge/archive/refs/heads/master.tar.gz",
-      "zip": "https://github.com/YuJunZhiXue/dsh-purge/archive/refs/heads/master.zip",
-      "git": "https://github.com/YuJunZhiXue/dsh-purge.git"
+      "tarball": "https://github.com/zhouyunfeng325/dsh-purge/archive/refs/heads/master.tar.gz",
+      "zip": "https://github.com/zhouyunfeng325/dsh-purge/archive/refs/heads/master.zip",
+      "git": "https://github.com/zhouyunfeng325/dsh-purge.git"
     }
   },
   "publishConfig": {
@@ -89,7 +93,8 @@
     "@deepseek-ai/cordis": "^4.0.1"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=18",
+    "dsh": ">=0.2.0-rc.1 <0.2.3"
   },
-  "dshTarget": "0.2.0-rc.2"
+  "dshTarget": "0.2.1-rc.5"
 }

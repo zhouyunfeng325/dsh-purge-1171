@@ -3,8 +3,16 @@ name: fofa-recon
 description: 用 FOFA API 批量测绘靶标资产（域名/IP/端口/标题/指纹）；内置限速客户端，严格单线程 + 最小间隔 + 退避重试，避免触发 45012
 whenToUse: 信息收集阶段需要快速铺开某单位/域名的互联网资产面时
 role: recon
+phase: recon
 enabled: true
+caps: [fofa.search, fofa.host]
+asserts:
+  - env: FOFA_KEY
 ---
+
+> **路径写法（v2）**：本机工具一律写 `{{bin:名字}}`，目录写 `{{dir:名字}}`，由 runner 从
+> `config.json` 解析；外置机（VPS/目标）的地址写 `{{REDTEAM_VPS_HOST}}` 这类令牌，由 `config.env` 注入。
+> 目标机上执行的路径（`/bin/sh`、`/etc/passwd`）保持原样，并在该行注明 `[target]`。
 
 # FOFA 资产测绘（限速安全版）
 
@@ -40,7 +48,7 @@ enabled: true
 ## 限速客户端（用这个，不要手写 curl 循环）
 ```bash
 cat > runs/fofa_client.py <<'PY'
-#!/usr/bin/env python3
+#!{{bin:env}} python3
 """FOFA 采集（限速安全）：单线程 + 最小间隔 + 指数退避 + 结果缓存。
 
 用法:

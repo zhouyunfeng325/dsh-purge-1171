@@ -3,8 +3,17 @@ name: recon-pipeline
 description: ProjectDiscovery 信息收集流水线：subfinder→dnsx→naabu→httpx→katana 一键铺开域名资产面
 whenToUse: 信息收集阶段拿到域名/单位名后，系统化铺开子域→解析→端口→存活→页面与接口
 role: recon
+phase: recon
 enabled: true
+caps: [subfinder.enum, dnsx.resolve, httpx.probe, nmap.portscan]
+asserts:
+  - bin: subfinder
+  - bin: httpx
 ---
+
+> **路径写法（v2）**：本机工具一律写 `{{bin:名字}}`，目录写 `{{dir:名字}}`，由 runner 从
+> `config.json` 解析；外置机（VPS/目标）的地址写 `{{REDTEAM_VPS_HOST}}` 这类令牌，由 `config.env` 注入。
+> 目标机上执行的路径（`/bin/sh`、`/etc/passwd`）保持原样，并在该行注明 `[target]`。
 
 # 外部信息收集流水线（ProjectDiscovery）
 
@@ -18,12 +27,12 @@ enabled: true
 | subfinder | `$DSH_HOME/redteam/toolkit/subfinder/subfinder` | v2.16.0 | 被动子域枚举（多源聚合） |
 | dnsx | `$DSH_HOME/redteam/toolkit/dnsx/dnsx` | v1.3.1 | 批量解析、DNS 爆破、泛解析过滤 |
 | naabu | `$DSH_HOME/redteam/toolkit/naabu/naabu` | v2.6.1 | 高速端口扫描（SYN 需 root，否则 `-scan-type c`） |
-| httpx | `$DSH_HOME/redteam/toolkit/httpx/httpx`（包装器 `~/.local/bin/pd-httpx`） | v1.12.0 | HTTP 存活/标题/技术栈/状态码 |
+| httpx | `$DSH_HOME/redteam/toolkit/httpx/httpx`（包装器 `{{bin:httpx}}`） | v1.12.0 | HTTP 存活/标题/技术栈/状态码 |
 | katana | ❌ 未安装（如需抓取用技能 `browser-automation`） | — | 爬虫抓页面与接口 |
 | ksubdomain | `$DSH_HOME/redteam/toolkit/ksubdomain/ksubdomain` | v0.7 | 无状态子域爆破（比 dnsx 爆破快） |
 | OneForAll | `$DSH_HOME/redteam/toolkit/oneforall/OneForAll-0.4.5/`（源码，需 `.venv`） | v0.4.5 | 子域收集全家桶（字典大，慢但全） |
 
-> ⚠️ **`/usr/bin/httpx` 是 Python httpx 库的 CLI，不是 ProjectDiscovery 的**——必须用 `pd-httpx` 或绝对路径。
+> ⚠️ **`{{bin:httpx}}` 是 Python httpx 库的 CLI，不是 ProjectDiscovery 的**——必须用 `pd-httpx` 或绝对路径。
 
 ## 标准流水线
 
@@ -35,7 +44,7 @@ D=example.com
 # ① 子域枚举（被动，多源）
 $TK/subfinder/subfinder -d $D -all -silent -o runs/subfinder-$D.txt
 # 补充：无状态爆破（有字典时）
-# $TK/ksubdomain/ksubdomain -d $D -f /usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt
+# $TK/ksubdomain/ksubdomain -d $D -f {{dir:wordlists}}/subdomains-top1million-20000.txt
 
 # ② 泛解析过滤 + 解析存活（dnsx 会剔除泛解析噪声，这一步很关键）
 cat runs/subfinder-$D.txt | $TK/dnsx/dnsx -silent -a -resp -o runs/dnsx-$D.txt
@@ -95,7 +104,7 @@ $TK/naabu/naabu -host 1.2.3.4 -p - -rate 1000 -silent
 1. **只测授权范围内目标**：naabu 全端口、ksubdomain 爆破都属于**主动**行为，确认在范围内再做。
 2. **限速**：`naabu -rate 1000` 起步；`subfinder` 用被动源不加 `-all` 时更安静（配额消耗也少）。
 3. **泛解析**：`dnsx` 会过滤；如果结果里出现大量同 IP 的随机子域，说明目标有泛解析，改用 `-wd` 或换爆破字典。
-4. **API key（可选增强）**：`subfinder` 配置 `~/.config/subfinder/provider-config.yaml` 可接
+4. **API key（可选增强）**：`subfinder` 配置 `{{dir:config}}/subfinder/provider-config.yaml` 可接
    Shodan/Censys/VirusTotal 等源（**需要用户提供 key**，见技能 `redteam-setup`）；没 key 也能用免费源。
 
 ## 输出与落库（强制）

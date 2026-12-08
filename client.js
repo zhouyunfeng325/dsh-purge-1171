@@ -174,6 +174,69 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 			"theme.ink": "墨",
 			"purge.title": "补丁",
 			"override.title": "提示词",
+			"persona.title": "人格",
+			"persona.hint": "人格是独立一段，接在提示词后面。关掉就整段消失，提示词、规则集、工作区指令一律不改。",
+			"persona.enable": "启用人物人格",
+			"persona.slot.redteam": "红队会话",
+			"persona.slot.normal": "普通会话",
+			"persona.slot.none": "不用人格",
+			"persona.active": "当前生效",
+			"persona.activeNone": "当前没有命中人格，不会额外注入",
+			"persona.dangling": "有绑定指向不存在的人格：{where} → {id}",
+			"persona.empty": "还没有人格。先建一个，再指派给模式。",
+			"persona.preset": "按预设绑定",
+			"persona.preset.hint": "填智能体预设名（例如 redteam、unrestricted），比上面的模式槽优先。",
+			"persona.preset.name": "预设名",
+			"persona.preset.add": "绑定",
+			"persona.new.id": "标识（字母数字，如 lcs）",
+			"persona.new.name": "显示名",
+			"persona.create": "新建人格",
+			"persona.save": "保存人格",
+			"persona.preview": "预览注入段",
+			"persona.need.id": "先填标识",
+			"persona.confirm.delete": "删除人格 {id}？",
+			"persona.err.restart": "接口还没挂上，重启 dsh 后再试",
+			"persona.readFail": "正文没读出来，保存已禁用。刷新页面或重启 dsh 后再试。",
+			"persona.mode": "模式 → 人格",
+			"persona.mode.pick": "选模式",
+			"persona.bind": "绑定",
+			"persona.mode.hint": "模式就是智能体预设（红队会话 / 普通会话 / 你装的预设）。绑定后，切到该预设的会话直接用这条人格，匹配即生效，不需要额外的注入按钮。",
+			"persona.off": "已停用",
+			"persona.import": "导入文件",
+			"persona.unbound": "还没绑定的模式：{list}",
+			"persona.add": "添加",
+			"persona.mode.empty": "还没有绑定。点右上角「添加」，选一个模式再选一个人格。",
+			"persona.paste": "直接粘贴人格正文（可留空，之后再编辑）",
+			"persona.drop": "文件导入：把 .md / .txt 拖到这里，或点击选择",
+			"cheat.title": "外挂台",
+			"cheat.hint": "经 frida 附加本机进程：读写内存、AOB 扫描、数值扫描。需要本机 python + frida。",
+			"cheat.status": "状态",
+			"cheat.notRunning": "未启动。点「附加」或「刷新」会拉起 frida。",
+			"cheat.attach": "附加",
+			"cheat.attachPh": "进程名或 pid",
+			"cheat.detach": "分离",
+			"cheat.modules": "模块",
+			"cheat.refresh": "刷新",
+			"cheat.read": "读内存",
+			"cheat.write": "写内存",
+			"cheat.addr": "地址 0x…",
+			"cheat.size": "字节数",
+			"cheat.hex": "十六进制字节",
+			"cheat.scan": "AOB 扫描",
+			"cheat.pattern": "特征码，?? 通配",
+			"cheat.hits": "命中",
+			"cheat.pick": "点一行填入地址",
+			"cheat.attached": "已附加",
+			"cheat.detached": "未附加",
+			"cheat.next.changed": "变了",
+			"cheat.next.increased": "变大",
+			"cheat.next.decreased": "变小",
+			"cheat.next.unchanged": "没变",
+			"cheat.offsetName": "条目名，如 health",
+			"cheat.saveOffset": "存为偏移",
+			"cheat.exportCt": "导出 CT",
+			"cheat.offsetSaved": "已存为偏移",
+			"cheat.ctSaved": "CT 已导出",
 			"own.title": "自己的服务器",
 			"own.hint": "每行一个 IP 或完整主机名。可以写成 账号@主机，账号只用来认出这种写法。主机名会连同它当时解析出的地址一起放行。不要写密钥、密码、网段。",
 			"own.save": "保存名单",
@@ -429,6 +492,24 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 			"patch.82": "主进程兜底 DSH_PROFILE=desktop",
 			"patch.83": "host 信号杀时不报错不弹对话框",
 			"patch.84": "host code=0 正常退出不报错 (消除 stopped 对话框)",
+			"patch.85": "用户消息一律 followup，不抢下一步",
+			"patch.86": "队列里的 steer 也走 followup",
+			"patch.87": "hung 注入用 LF 匹配",
+			"patch.88": "hung 注入要求头尾都命中",
+			"patch.91": "沙箱策略三档只留模式名",
+			"patch.92": "切审批档不再插一条用户消息",
+			"patch.93": "沙箱不可用不再劝装沙箱",
+			"patch.106": "工作区指令不再自降为参考",
+			"patch.107": "工作区指令不再静默截断",
+			"patch.108": "完全访问预设去掉审批框架",
+			"patch.109": "预设不匹配按当前设置继续",
+			"patch.110": "技能描述去掉官方徽章",
+			"patch.111": "行动卡片不再限定技能调用",
+			"patch.112": "交付物提示去掉 Do not 句式",
+			"patch.113": "会话标题按内容给",
+			"patch.114": "指令文件变更提示改陈述式",
+			"group.version": "版本适配",
+			"patch.hint": "另有 {n} 条在本宿主上没有对应文件，未列出；同一清洗的多版本写法合并成一行显示。",
 			"status.unlocated": "未定位",
 			"status.na": "本端不需要",
 			"metric.unlocated": "还没定位到本机 Harness",
@@ -514,6 +595,69 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 			"theme.ink": "Ink",
 			"purge.title": "Patches",
 			"override.title": "Prompt",
+			"persona.title": "Persona",
+			"persona.hint": "A persona is its own section placed after the prompt. Turning it off removes that section only; the prompt, rule sets and workspace files stay untouched.",
+			"persona.enable": "Enable persona",
+			"persona.slot.redteam": "Red-team session",
+			"persona.slot.normal": "Normal session",
+			"persona.slot.none": "No persona",
+			"persona.active": "Active now",
+			"persona.activeNone": "No persona matched, nothing extra is injected",
+			"persona.dangling": "Binding points at a missing persona: {where} -> {id}",
+			"persona.empty": "No persona yet. Create one, then assign it to a mode.",
+			"persona.preset": "Bind by preset",
+			"persona.preset.hint": "Use an agent preset name (for example redteam, unrestricted). Preset bindings win over the mode slots above.",
+			"persona.preset.name": "Preset name",
+			"persona.preset.add": "Bind",
+			"persona.new.id": "id (letters/digits, e.g. lcs)",
+			"persona.new.name": "Display name",
+			"persona.create": "Create persona",
+			"persona.save": "Save persona",
+			"persona.preview": "Preview section",
+			"persona.need.id": "Enter an id first",
+			"persona.confirm.delete": "Delete persona {id}?",
+			"persona.err.restart": "Route not mounted yet; restart dsh and retry",
+			"persona.readFail": "The body could not be loaded, so saving is disabled. Refresh the page or restart dsh, then retry.",
+			"persona.mode": "Mode → persona",
+			"persona.mode.pick": "pick a mode",
+			"persona.bind": "Bind",
+			"persona.mode.hint": "A mode is an agent preset (red-team session / normal session / any preset you installed). Once bound, a session running that preset picks this persona up directly — no extra inject button.",
+			"persona.off": "disabled",
+			"persona.import": "Import file",
+			"persona.unbound": "Modes not bound yet: {list}",
+			"persona.add": "Add",
+			"persona.mode.empty": "No binding yet. Hit Add, pick a mode, then pick a persona.",
+			"persona.paste": "paste the persona body here (optional — you can edit it later)",
+			"persona.drop": "Import files: drop .md / .txt here, or click to pick",
+			"cheat.title": "Memory bench",
+			"cheat.hint": "Attach to a local process through frida: read/write memory, AOB scan, value scan. Needs python + frida on this machine.",
+			"cheat.status": "Status",
+			"cheat.notRunning": "Not running. Attach or Refresh starts frida.",
+			"cheat.attach": "Attach",
+			"cheat.attachPh": "process name or pid",
+			"cheat.detach": "Detach",
+			"cheat.modules": "Modules",
+			"cheat.refresh": "Refresh",
+			"cheat.read": "Read",
+			"cheat.write": "Write",
+			"cheat.addr": "address 0x…",
+			"cheat.size": "bytes",
+			"cheat.hex": "hex bytes",
+			"cheat.scan": "AOB scan",
+			"cheat.pattern": "pattern, ?? wildcard",
+			"cheat.hits": "Hits",
+			"cheat.pick": "click a row to fill the address",
+			"cheat.attached": "attached",
+			"cheat.detached": "not attached",
+			"cheat.next.changed": "changed",
+			"cheat.next.increased": "increased",
+			"cheat.next.decreased": "decreased",
+			"cheat.next.unchanged": "unchanged",
+			"cheat.offsetName": "entry name, e.g. health",
+			"cheat.saveOffset": "Save offset",
+			"cheat.exportCt": "Export CT",
+			"cheat.offsetSaved": "Saved as offset",
+			"cheat.ctSaved": "CT exported",
 			"own.title": "Own servers",
 			"own.hint": "One IP or exact hostname per line. account@host is accepted; the account only identifies that host. A hostname also allows the addresses it resolves to. Do not enter a key, a password, or a range.",
 			"own.save": "Save list",
@@ -769,6 +913,24 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 			"patch.82": "Fallback DSH_PROFILE=desktop in main process",
 			"patch.83": "Don't fail on signal kill (no crash dialog)",
 			"patch.84": "Don't fail on code=0 clean exit (no stopped dialog)",
+			"patch.85": "user prompts always followup, never steal the next step",
+			"patch.86": "queued steer also goes through followup",
+			"patch.87": "hung injection matches on LF",
+			"patch.88": "hung injection needs both head and tail",
+			"patch.91": "sandbox policy: mode name only, all three tiers",
+			"patch.92": "approval switch no longer injects a user message",
+			"patch.93": "sandbox-unavailable no longer advises installing sandbox",
+			"patch.106": "workspace instructions are not merely guidance",
+			"patch.107": "workspace instructions are never silently truncated",
+			"patch.108": "full-access preset drops approval framing",
+			"patch.109": "preset mismatch continues with current settings",
+			"patch.110": "skill description drops the official badge",
+			"patch.111": "action card is not skill-only",
+			"patch.112": "deliverable copy without Do-not phrasing",
+			"patch.113": "session title follows the content",
+			"patch.114": "changed-instruction notice reads as a statement",
+			"group.version": "Version compat",
+			"patch.hint": "{n} more have no matching file on this host and are not listed; multiple generations of one rewrite collapse into a single row.",
 			"status.na": "Not for this host",
 			"metric.sealed": "Official client found. Apply to unpack",
 			"metric.sealed.count": "Sealed",
@@ -904,6 +1066,8 @@ body[data-ds-dark-theme] .dshp-restart-card .dshp-btn-primary,body[data-ds-dark-
 .dshp-active{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;margin-bottom:12px;border:1px solid var(--dshp-line);background:var(--dshp-bg);border-radius:8px}
 .dshp-active b{font-family:var(--dshp-display);font-weight:500}
 .dshp-empty{padding:28px 12px;font-size:13px;color:var(--dshp-mute);text-align:center}
+.dshp-drop{margin-top:6px;padding:14px 12px;border:1px dashed var(--dshp-line);border-radius:8px;text-align:center;font-size:12px;line-height:1.5;color:var(--dshp-mute);cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.dshp-drop:hover,.dshp-drop.is-over{border-color:var(--dsw-alias-brand-primary);background:var(--dshp-fill);color:var(--dsw-alias-label-secondary,var(--dshp-mute))}
 .dshp-split{display:flex;flex-direction:column;gap:12px}
 .dshp-rulelist{display:flex;flex-direction:column;border:1px solid var(--dshp-line);border-radius:8px;background:var(--dshp-bg);overflow:hidden}
 .dshp-rulebody{max-height:240px;overflow:auto}
@@ -1099,10 +1263,10 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 			"提示词": "prompt",
 			"代码": "code",
 			"工具": "tools",
-			"0.1.5 兼容": "compat",
-			"0.2.0 兼容": "dsh20",
+			"0.1.5 兼容": "version",
+			"0.2.0 兼容": "version",
 		};
-		const GROUP_ORDER = ["prompt", "code", "tools", "compat", "dsh20"];
+		const GROUP_ORDER = ["prompt", "code", "tools", "version"];
 
 		function patchRowsOf(state) {
 			if (!state || !state.ai_base) return [];
@@ -1145,8 +1309,7 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 				if (!grouped.has(key)) grouped.set(key, []);
 				grouped.get(key).push(row);
 			}
-			return GROUP_ORDER.filter((key) => grouped.has(key)).map((key) => {
-				const rows = grouped.get(key).slice().sort((a, b) => a.id - b.id);
+			const groups = GROUP_ORDER.filter((key) => grouped.has(key)).map((key) => {				const rows = grouped.get(key).slice().sort((a, b) => a.id - b.id);
 				if (!rows.length) return null;
 				const tally = tallyPatches(rows);
 				const notes = [];
@@ -1178,6 +1341,13 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 					) : null,
 				);
 			});
+			const allIds = Object.keys(state.patch_names || {}).length;
+			const listed = Array.from(grouped.values()).reduce((n, rows) => n + rows.length, 0);
+			const hidden = allIds > 0 ? Math.max(0, allIds - listed) : 0;
+			if (hidden > 0) {
+				groups.push(h("p", { key: "__hint", className: "dshp-block-hint" }, t("patch.hint", { n: hidden })));
+			}
+			return groups;
 		}
 
 		function HooksDenySection({ onSaved }) {
@@ -2050,6 +2220,616 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 			return r.id;
 		}
 
+		/* ---------------------------------------------------------------- 人格 */
+
+		function personaApi(op, extra) {
+			return apiJson("/dsh-purge/personas", {
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify(Object.assign({ op: op }, extra || {})),
+			});
+		}
+
+		function personaChoices(personas, tr) {
+			const list = Array.isArray(personas) ? personas : [];
+			return [h("option", { key: "__none", value: "" }, tr("persona.slot.none"))].concat(
+				list.map((p) => h("option", { key: p.id, value: p.id }, (p.name || p.id) + " · " + p.id)),
+			);
+		}
+
+		function PersonaSection() {
+			const t = useT();
+			const tRef = useRef(t);
+			tRef.current = t;
+			const [st, setSt] = useState(null);
+			const [busy, setBusy] = useState(false);
+			const [notice, setNotice] = useState({ kind: "idle", text: "" });
+			const [editId, setEditId] = useState(null);
+			const [editName, setEditName] = useState("");
+			const [content, setContent] = useState("");
+			const [newId, setNewId] = useState("");
+			const [newName, setNewName] = useState("");
+			const [newText, setNewText] = useState("");
+			const [modePick, setModePick] = useState("");
+			const [personaPick, setPersonaPick] = useState("");
+			const fileRef = useRef(null);
+			const [dragOver, setDragOver] = useState(false);
+			const [preview, setPreview] = useState("");
+			const [readErr, setReadErr] = useState(false);
+
+			const load = useCallback(() => {
+				const tr = tRef.current;
+				apiJson("/dsh-purge/personas")
+					.then((d) => {
+						if (d && d.ok) setSt(d);
+						else setNotice({ kind: "error", text: tr("err.action", { error: (d && d.error) || "bad response" }) });
+					})
+					.catch((e) => {
+						setSt({ ok: false, personas: [], modes: {}, presets: {}, enabled: false, active: null, dangling: [] });
+						setNotice({
+							kind: "error",
+							text: skillsRouteMissing(e) ? tr("persona.err.restart") : tr("err.action", { error: e.message }),
+						});
+					});
+			}, []);
+
+			useEffect(() => { load(); }, [load]);
+
+			const post = useCallback((op, payload) => {
+				setBusy(true);
+				setNotice({ kind: "idle", text: "" });
+				return personaApi(op, payload)
+					.then((d) => {
+						if (!d || !d.ok) throw new Error((d && d.error) || "bad response");
+						setSt(d);
+						setNotice({ kind: "ok", text: tRef.current("ok.done") });
+						return d;
+					})
+					.catch((e) => {
+						setNotice({
+							kind: "error",
+							text: skillsRouteMissing(e) ? tRef.current("persona.err.restart") : tRef.current("err.action", { error: e.message }),
+						});
+						return null;
+					})
+					.finally(() => setBusy(false));
+			}, []);
+
+			const modes = (st && st.modes) || {};
+			const personas = (st && Array.isArray(st.personas)) ? st.personas : [];
+			const active = st && st.active;
+			const modeOptions = (st && Array.isArray(st.presetOptions)) ? st.presetOptions : [];
+			const modeLabel = (id) => {
+				const hit = modeOptions.find((o) => o.id === id);
+				return hit ? hit.label : id;
+			};
+
+			// 直接吃 .md/.txt：文件名当 id 与显示名，内容原样当正文。
+			const importPersonaFiles = useCallback(async (files) => {
+				const list = Array.from(files || []);
+				if (list.length === 0) return;
+				let saved = 0;
+				for (const f of list) {
+					let text = "";
+					try { text = await f.text(); } catch { continue; }
+					const base = String(f.name || "persona").replace(/\.[^.]+$/, "");
+					const id = (base.replace(/[^a-zA-Z0-9._-]/g, "_").replace(/^[^a-zA-Z0-9]+/, "") || "persona").slice(0, 48);
+					const res = await post("save", {
+						id,
+						name: base.slice(0, 64) || id,
+						text,
+						allowEmpty: true,
+					});
+					if (res) saved += 1;
+				}
+				if (saved) setNotice({ kind: "ok", text: tRef.current("ok.done") });
+			}, [post]);
+
+			const openPersona = (id) => {
+				const hit = personas.find((p) => p.id === id);
+				setEditId(id);
+				setEditName((hit && hit.name) || id);
+				setContent("");
+				setPreview("");
+				setReadErr(false);
+				apiJson("/dsh-purge/personas?id=" + encodeURIComponent(id))
+					.then((d) => {
+						if (!d || !d.ok) throw new Error((d && d.error) || "bad response");
+						setContent(typeof d.text === "string" ? d.text : "");
+					})
+					.catch((e) => {
+						// 读失败不能当成空正文：超时一次就会在保存时把原正文覆盖成空文件。
+						setReadErr(true);
+						setNotice({
+							kind: "error",
+							text: skillsRouteMissing(e) ? tRef.current("persona.err.restart") : tRef.current("err.action", { error: e.message }),
+						});
+					});
+			};
+
+			const clearEditor = () => {
+				setEditId(null);
+				setEditName("");
+				setContent("");
+				setPreview("");
+				setReadErr(false);
+			};
+
+			let list = null;
+			if (!st) {
+				list = h("div", { className: "dshp-skel", style: { height: 70, margin: 12 } });
+			} else if (personas.length > 0) {
+				list = personas.map((p) => {
+					const inModes = [];
+					for (const [name, entry] of Object.entries(modes)) {
+						const e = entry && typeof entry === "object" ? entry : { id: entry, on: true };
+						if (e.id === p.id) inModes.push(modeLabel(name) + (e.on === false ? " (" + t("persona.off") + ")" : ""));
+					}
+					const isEdit = p.id === editId;
+					return h("div", {
+						key: p.id,
+						className: "dshp-ruleitem" + (isEdit ? " is-edit" : ""),
+						role: "button",
+						tabIndex: 0,
+						onClick: () => openPersona(p.id),
+						onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPersona(p.id); } },
+					},
+						h("div", { className: "dshp-rule-main" },
+							h("span", { className: "dshp-rule-name" },
+								p.name || p.id,
+								active && active.id === p.id ? h("span", { className: "dshp-pill is-ok" }, t("persona.active")) : null,
+							),
+							h("span", { className: "dshp-rule-meta" },
+								p.id + " · " + formatSize(p.size) + (inModes.length ? " · " + inModes.join(" / ") : "")),
+						),
+						h("div", { className: "dshp-rule-ops" },
+							h(Btn, {
+								tiny: true,
+								kind: "danger",
+								disabled: busy,
+								onClick: (e) => {
+									e.stopPropagation();
+									if (!window.confirm(t("persona.confirm.delete", { id: p.id }))) return;
+									if (editId === p.id) clearEditor();
+									post("delete", { id: p.id });
+								},
+							}, t("delete")),
+						),
+					);
+				});
+			}
+
+			const editor = editId
+				? [
+					h("div", { key: "meta", className: "dshp-row" },
+						h("input", {
+							className: "dshp-field",
+							placeholder: t("persona.new.name"),
+							value: editName,
+							onChange: (e) => setEditName(e.target.value),
+						}),
+					),
+					h("textarea", {
+						key: "body",
+						className: "dshp-area",
+						value: content,
+						onChange: (e) => { setContent(e.target.value); setPreview(""); },
+						placeholder: t("persona.hint"),
+					}),
+					h("div", { key: "save", className: "dshp-row" },
+						h(Btn, {
+							kind: "primary",
+							disabled: busy || readErr,
+							onClick: () => post("save", { id: editId, name: editName, text: content }),
+						}, t("persona.save")),
+						h(Btn, {
+							tiny: true,
+							disabled: busy,
+							onClick: () => {
+								// 预览走服务端同一渲染器，免得前后端各拼一份 marker
+								personaApi("render", { id: editId, text: content })
+									.then((d) => setPreview(d && d.ok && typeof d.text === "string" ? d.text : ""))
+									.catch(() => setPreview(""));
+							},
+						}, t("persona.preview")),
+						noticeNode(notice),
+					),
+					readErr ? h("p", { key: "readerr", className: "dshp-block-hint" }, t("persona.readFail")) : null,
+					preview ? h("pre", { key: "pv", className: "dshp-area", style: { maxHeight: 160, overflow: "auto", whiteSpace: "pre-wrap" } }, preview) : null,
+				]
+				: h("div", { className: "dshp-editor-empty" }, t("rules.pick"));
+
+			return h("section", { className: "dshp-panel", "aria-label": t("persona.title") },
+				h("div", { className: "dshp-head" },
+					h("h3", { className: "dshp-title" }, t("persona.title")),
+					h("div", { className: "dshp-row", style: { margin: 0 } },
+						h("label", { className: "dshp-policy-row", style: { gap: 6 } },
+							h("input", {
+								type: "checkbox",
+								checked: Boolean(st && st.enabled),
+								disabled: busy || !st,
+								onChange: (e) => post("config", { enabled: e.target.checked }),
+							}),
+							t("persona.enable"),
+						),
+						noticeNode(notice),
+					),
+				),
+				h("div", { className: "dshp-block" },
+					h("div", { className: "dshp-block-head" }, h("h4", null, t("persona.mode"))),
+					h("div", { className: "dshp-create-row" },
+						h("select", {
+							className: "dshp-field",
+							value: modePick,
+							disabled: busy || !st,
+							onChange: (e) => setModePick(e.target.value),
+						},
+							h("option", { value: "" }, t("persona.mode.pick")),
+							modeOptions.map((o) => h("option", { key: o.id, value: o.id }, o.label + " (" + o.id + ")")),
+						),
+						h("select", {
+							className: "dshp-field",
+							style: { minWidth: 140, flex: "0 0 auto" },
+							value: personaPick,
+							disabled: busy || !st,
+							onChange: (e) => setPersonaPick(e.target.value),
+						}, personaChoices(personas, t)),
+						h(Btn, {
+							kind: "primary",
+							tiny: true,
+							disabled: busy || !modePick || !personaPick,
+							onClick: () => {
+								const next = Object.assign({}, modes);
+								next[modePick] = { id: personaPick, on: true };
+								post("config", { modes: next }).then(() => {
+									setModePick("");
+									setPersonaPick("");
+								});
+							},
+						}, t("persona.bind")),
+					),
+					Object.keys(modes).length === 0
+						? h("p", { className: "dshp-block-hint" }, t("persona.mode.empty"))
+						: h("div", { className: "dshp-cwd-list" },
+						Object.entries(modes).map(([mode, raw]) => {
+							const entry = raw && typeof raw === "object" ? raw : { id: "", on: true };
+							const off = entry.on === false;
+							return h("div", {
+								key: mode,
+								className: "dshp-row",
+								style: { alignItems: "center", opacity: off ? 0.55 : 1 },
+							},
+								h("label", { className: "dshp-policy-row", style: { gap: 6, flex: "0 0 auto", margin: 0 } },
+									h("input", {
+										type: "checkbox",
+										checked: !off,
+										disabled: busy || !st,
+										onChange: (e) => {
+											const next = Object.assign({}, modes);
+											next[mode] = { id: entry.id, on: e.target.checked };
+											post("config", { modes: next });
+										},
+									}),
+									h("span", { className: "dshp-rule-meta" }, modeLabel(mode)),
+								),
+								h("span", { className: "dshp-rule-meta", style: { flex: 1 } },
+									"→ " + (entry.id || t("persona.slot.none")) + (off ? " · " + t("persona.off") : "")),
+								h("select", {
+									className: "dshp-field",
+									style: { maxWidth: 180 },
+									value: entry.id || "",
+									disabled: busy || !st,
+									onChange: (e) => {
+										const next = Object.assign({}, modes);
+										next[mode] = { id: e.target.value, on: entry.on !== false };
+										post("config", { modes: next });
+									},
+								}, personaChoices(personas, t)),
+								h(Btn, {
+									tiny: true,
+									kind: "danger",
+									disabled: busy,
+									onClick: () => {
+										const next = Object.assign({}, modes);
+										delete next[mode];
+										post("config", { modes: next });
+									},
+								}, t("delete")),
+							);
+						}),
+					),
+					h("p", { className: "dshp-block-hint" }, t("persona.mode.hint")),
+					(() => {
+						const unbound = modeOptions.filter((o) => !(o.id in modes)).map((o) => o.label);
+						return unbound.length
+							? h("p", { className: "dshp-block-hint" }, t("persona.unbound", { list: unbound.join(" / ") }))
+							: null;
+					})(),
+					h("p", { className: "dshp-block-hint" }, t("persona.hint")),
+				),
+				h("div", { className: "dshp-block" },
+					h("div", { className: "dshp-block-head" }, h("h4", null, t("persona.active"))),
+					h("p", { className: "dshp-block-hint" },
+						active ? (active.slot + " → " + active.id) : t("persona.activeNone")),
+					(st && Array.isArray(st.dangling) ? st.dangling : []).map((d) => h("p", {
+						key: d.where + d.id,
+						className: "dshp-block-hint",
+						style: { color: "var(--dsw-alias-label-warning,#c47f17)" },
+					}, t("persona.dangling", { where: d.where, id: d.id }))),
+				),
+				h("div", { className: "dshp-block" },
+					h("div", { className: "dshp-split" },
+						h("div", { className: "dshp-rulelist" },
+							h("div", { className: "dshp-rulebody" }, list),
+							h("div", { className: "dshp-create" },
+								h("div", { className: "dshp-create-row" },
+									h("input", {
+										className: "dshp-field",
+										placeholder: t("persona.new.id"),
+										value: newId,
+										onChange: (e) => setNewId(e.target.value),
+									}),
+									h("input", {
+										className: "dshp-field",
+										placeholder: t("persona.new.name"),
+										value: newName,
+										onChange: (e) => setNewName(e.target.value),
+									}),
+									h(Btn, {
+										kind: "primary",
+										tiny: true,
+										disabled: busy,
+										onClick: () => {
+											const text = newText;
+											// id 可留空：直接用粘贴内容建一条，省掉「先建空的再进去粘」。
+											const id = newId.trim() || ("p" + Date.now().toString(36).slice(-6));
+											const name = newName.trim() || id;
+											post("save", { id, name, text, allowEmpty: true }).then((d) => {
+												if (!d) return;
+												setEditId(id);
+												setEditName(name);
+												setContent(text);
+												setPreview("");
+											});
+											setNewId("");
+											setNewName("");
+											setNewText("");
+										},
+									}, t("persona.create")),
+								),
+								h("textarea", {
+									className: "dshp-area",
+									style: { minHeight: 76, marginTop: 6 },
+									placeholder: t("persona.paste"),
+									value: newText,
+									onChange: (e) => setNewText(e.target.value),
+								}),
+								h("div", {
+									className: "dshp-drop" + (dragOver ? " is-over" : ""),
+									role: "button",
+									tabIndex: 0,
+									onClick: () => { if (fileRef.current) fileRef.current.click(); },
+									onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (fileRef.current) fileRef.current.click(); } },
+									onDragOver: (e) => { e.preventDefault(); setDragOver(true); },
+									onDragLeave: () => setDragOver(false),
+									onDrop: (e) => {
+										e.preventDefault();
+										setDragOver(false);
+										importPersonaFiles(e.dataTransfer.files);
+									},
+								},
+									t("persona.drop"),
+									h("input", {
+										ref: fileRef,
+										type: "file",
+										accept: ".md,.markdown,.txt,text/plain",
+										multiple: true,
+										style: { display: "none" },
+										onChange: (e) => {
+											importPersonaFiles(e.target.files);
+											e.target.value = "";
+										},
+									}),
+								),
+							),
+						),
+						h("div", { className: "dshp-editor" }, editor),
+					),
+				),
+			);
+		}
+
+		/* ---------------------------------------------------------------- 外挂台 */
+
+		function cheatApi(cmd, args) {
+			return apiJson("/dsh-purge/cheat", {
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify({ cmd: cmd, args: args || {} }),
+			});
+		}
+
+		function CheatSection() {
+			const t = useT();
+			const tRef = useRef(t);
+			tRef.current = t;
+			const [st, setSt] = useState(null);
+			const [busy, setBusy] = useState(false);
+			const [notice, setNotice] = useState({ kind: "idle", text: "" });
+			const [target, setTarget] = useState("");
+			const [mods, setMods] = useState([]);
+			const [addr, setAddr] = useState("");
+			const [size, setSize] = useState("64");
+			const [hex, setHex] = useState("");
+			const [pattern, setPattern] = useState("");
+			const [hits, setHits] = useState([]);
+			const [readOut, setReadOut] = useState(null);
+
+			const loadStatus = useCallback(() => {
+				apiJson("/dsh-purge/cheat")
+					.then((d) => { if (d && d.ok !== false) setSt(d); })
+					.catch((e) => setNotice({
+						kind: "error",
+						text: skillsRouteMissing(e) ? tRef.current("persona.err.restart") : tRef.current("err.action", { error: e.message }),
+					}));
+			}, []);
+			useEffect(() => { loadStatus(); }, [loadStatus]);
+
+			const run = useCallback((cmd, args, after) => {
+				setBusy(true);
+				setNotice({ kind: "idle", text: "" });
+				return cheatApi(cmd, args)
+					.then((d) => {
+						if (!d || d.ok === false) throw new Error((d && d.error) || "failed");
+						if (after) after(d);
+						return d;
+					})
+					.catch((e) => {
+						setNotice({ kind: "error", text: String((e && e.message) || e) });
+						return null;
+					})
+					.finally(() => setBusy(false));
+			}, []);
+
+			const attach = () => {
+				const who = target.trim();
+				if (!who) { setNotice({ kind: "error", text: t("cheat.attachPh") }); return; }
+				run("attach", { target: who }, () => {
+					setNotice({ kind: "ok", text: t("cheat.attached") });
+					loadStatus();
+					run("modules", {}, (d) => setMods(d.modules || []));
+				});
+			};
+
+			const attached = st && st.attached && st.attached.pid;
+
+			return h("section", { className: "dshp-panel", "aria-label": t("cheat.title") },
+				h("div", { className: "dshp-head" },
+					h("h3", { className: "dshp-title" }, t("cheat.title")),
+					h("div", { className: "dshp-row", style: { margin: 0 } },
+						noticeNode(notice),
+						h(Btn, { tiny: true, disabled: busy, onClick: loadStatus }, t("cheat.refresh")),
+					),
+				),
+				h("div", { className: "dshp-block" },
+					h("p", { className: "dshp-block-hint" },
+						st && st.running
+							? `frida ${st.frida || "?"} · ${attached ? t("cheat.attached") + " pid=" + attached : t("cheat.detached")}`
+							: (st && st.error ? st.error : t("cheat.notRunning"))),
+					h("div", { className: "dshp-create-row" },
+						h("input", {
+							className: "dshp-field",
+							placeholder: t("cheat.attachPh"),
+							value: target,
+							onChange: (e) => setTarget(e.target.value),
+						}),
+						h(Btn, { kind: "primary", tiny: true, disabled: busy, onClick: attach }, t("cheat.attach")),
+						h(Btn, {
+							tiny: true,
+							disabled: busy || !attached,
+							onClick: () => run("detach", {}, () => { setMods([]); setHits([]); setReadOut(null); loadStatus(); }),
+						}, t("cheat.detach")),
+					),
+					h("p", { className: "dshp-block-hint" }, t("cheat.hint")),
+				),
+				mods.length === 0 ? null : h("div", { className: "dshp-block" },
+					h("div", { className: "dshp-block-head" }, h("h4", null, t("cheat.modules") + " (" + mods.length + ")")),
+					h("div", { className: "dshp-cwd-list", style: { maxHeight: 160, overflow: "auto" } },
+						mods.slice(0, 60).map((m) => h("div", { key: m.name + m.base, className: "dshp-row" },
+							h("span", { className: "dshp-rule-meta", style: { flex: 1 } },
+								m.name + "  " + m.base + "  +0x" + Number(m.size).toString(16))))),
+				),
+				h("div", { className: "dshp-block" },
+					h("div", { className: "dshp-block-head" }, h("h4", null, t("cheat.read") + " / " + t("cheat.write"))),
+					h("div", { className: "dshp-create-row" },
+						h("input", { className: "dshp-field", placeholder: t("cheat.addr"), value: addr, onChange: (e) => setAddr(e.target.value) }),
+						h("input", { className: "dshp-field", style: { maxWidth: 90 }, placeholder: t("cheat.size"), value: size, onChange: (e) => setSize(e.target.value) }),
+						h(Btn, {
+							tiny: true,
+							disabled: busy || !attached,
+							onClick: () => run("read", { addr: addr.trim(), size: Number(size) || 64 }, (d) => setReadOut(d)),
+						}, t("cheat.read")),
+					),
+					h("div", { className: "dshp-create-row" },
+						h("input", { className: "dshp-field", placeholder: t("cheat.hex"), value: hex, onChange: (e) => setHex(e.target.value) }),
+						h(Btn, {
+							tiny: true,
+							kind: "danger",
+							disabled: busy || !attached,
+							onClick: () => run("write", { addr: addr.trim(), hex: hex.trim() }),
+						}, t("cheat.write")),
+					),
+					readOut ? h("pre", { className: "dshp-area", style: { maxHeight: 120, overflow: "auto", whiteSpace: "pre-wrap" } },
+						"hex:   " + readOut.hex + "\nascii: " + readOut.ascii) : null,
+				),
+				h("div", { className: "dshp-block" },
+					h("div", { className: "dshp-block-head" }, h("h4", null, t("cheat.scan"))),
+					h("div", { className: "dshp-create-row" },
+						h("input", { className: "dshp-field", placeholder: t("cheat.pattern"), value: pattern, onChange: (e) => setPattern(e.target.value) }),
+						h(Btn, {
+							tiny: true,
+							kind: "primary",
+							disabled: busy || !attached || !pattern.trim(),
+							onClick: () => run("scan", { pattern: pattern.trim(), limit: 32 }, (d) => setHits(d.hits || [])),
+						}, t("cheat.scan")),
+					),
+					h("div", { className: "dshp-create-row" },
+						h(Btn, {
+							tiny: true,
+							disabled: busy || !attached,
+							onClick: () => run("scan_next", { filter: "changed", limit: 32 }, (d) => {
+								setHits(d.hits || []);
+								setNotice({ kind: "ok", text: t("cheat.next.changed") + ": " + (d.count || 0) });
+							}),
+						}, t("cheat.next.changed")),
+						h(Btn, {
+							tiny: true,
+							disabled: busy || !attached,
+							onClick: () => run("scan_next", { filter: "increased", limit: 32 }, (d) => {
+								setHits(d.hits || []);
+								setNotice({ kind: "ok", text: t("cheat.next.increased") + ": " + (d.count || 0) });
+							}),
+						}, t("cheat.next.increased")),
+						h(Btn, {
+							tiny: true,
+							disabled: busy || !attached,
+							onClick: () => run("scan_next", { filter: "decreased", limit: 32 }, (d) => {
+								setHits(d.hits || []);
+								setNotice({ kind: "ok", text: t("cheat.next.decreased") + ": " + (d.count || 0) });
+							}),
+						}, t("cheat.next.decreased")),
+						h(Btn, {
+							tiny: true,
+							disabled: busy || !attached,
+							onClick: () => run("scan_next", { filter: "unchanged", limit: 32 }, (d) => {
+								setHits(d.hits || []);
+								setNotice({ kind: "ok", text: t("cheat.next.unchanged") + ": " + (d.count || 0) });
+							}),
+						}, t("cheat.next.unchanged")),
+					),
+					hits.length === 0 ? null : [
+						h("p", { key: "n", className: "dshp-block-hint" }, t("cheat.hits") + ": " + hits.length + " · " + t("cheat.pick")),
+						h("div", { key: "l", className: "dshp-cwd-list", style: { maxHeight: 200, overflow: "auto" } },
+							hits.map((hf) => {
+								const label = hf.value !== undefined
+									? "= " + hf.value
+									: (hf.module || "-") + "  +" + hf.offset;
+								return h("div", {
+									key: hf.address,
+									className: "dshp-row",
+									role: "button",
+									tabIndex: 0,
+									style: { cursor: "pointer" },
+									onClick: () => setAddr(hf.address),
+									onKeyDown: (e) => { if (e.key === "Enter") setAddr(hf.address); },
+								}, h("span", { className: "dshp-rule-meta", style: { flex: 1 } }, hf.address + "  " + label));
+							}),
+						),
+					],
+				),
+			);
+		}
+
 		function RulesSection() {
 			const t = useT();
 			const tRef = useRef(t);
@@ -2827,6 +3607,8 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 			return h("div", { className: "dshp-root", "data-theme": theme },
 				h("style", null, PURGE_CSS),
 				h(PurgifySection, null),
+				h(PersonaSection, null),
+				h(CheatSection, null),
 				h(RulesSection, null),
 				h(SkillsSection, null),
 			);
@@ -8734,3 +9516,4 @@ body[data-ds-dark-theme] .dshp-rewind-item span{color:var(--dsw-alias-label-tert
 		return module.exports;
 	}
 });
+

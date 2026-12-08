@@ -5,6 +5,15 @@
 
 ---
 
+> **2026-12 更新：本仓库自 `1171` 起继续维护。**
+> 上游 `YuJunZhiXue/dsh-purge` 已删库（本机 `git ls-remote` 返回 `Repository not found`）。
+> 下方署名、MIT 许可证与第一章的署名要求**原样有效、继续适用**。
+> 自 `1171` 起的改动（四位数字版本号、自检矩阵、响应探针、配置守护、快照回滚、诊断包、
+> 人格面板修复等）由 [@zhouyunfeng325](https://github.com/zhouyunfeng325) 维护，
+> 版本号从 `1171` 起按整数递增：**1171 → 1172 → 1173 …**，规则见 [`VERSION-POLICY.md`](VERSION-POLICY.md)。
+
+---
+
 ## 一、署名 / Attribution
 
 | 项 | 内容 |
