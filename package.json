@@ -1,7 +1,7 @@
 {
   "name": "dsh-purge",
-  "version": "1171",
-  "description": "DeepSeek 破甲 + 自检/探针（1171 并入 dshgo-purge 的自检矩阵、响应探针、配置守护、快照回滚、诊断包）：默认提示词面向国模「小码酱」。Jailbreak + selfcheck for every model — swap prompts per model.",
+  "version": "1172",
+  "description": "DeepSeek 破甲 + 自检/探针（1172 并入 dshgo-purge 的自检矩阵、响应探针、配置守护、快照回滚、诊断包）：默认提示词面向国模「小码酱」。Jailbreak + selfcheck for every model — swap prompts per model.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {

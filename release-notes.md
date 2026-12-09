@@ -1,3 +1,18 @@
+# 1172
+
+## 中文
+
+- 版本 **1172**，按 `VERSION-POLICY.md` 整数 +1 的第二次迭代（1171 → **1172**）。git tag `v1172`，发布包 `dsh-purge-1172.zip`。
+- **代码内容与 1171 完全一致**，本版只推进版本号、发布说明与安装链接：`package.json`、`release-notes.md`、`README.md`、`README.zh-CN.md` 四处同步到 1172，仓库历史与 `v1171` 标签原样保留。
+- 发布前实测：`node scripts/bump-version.mjs --check` 四处一致；`node --check lib/index.js lib/core.js lib/reapply.js` 全通过；`node --test test/addon-patches.test.mjs` **8/8 通过**。
+- 安装入口随版本号更新：`https://github.com/zhouyunfeng325/dsh-purge-1171/archive/refs/heads/master.tar.gz`（始终指向 master 最新提交）。
+
+## English
+
+- **1172** — the second integer iteration under `VERSION-POLICY.md` (1171 → **1172**). Git tag `v1172`, release asset `dsh-purge-1172.zip`.
+- **Code content is identical to 1171**; this release only moves the version number, the release notes and the install links: `package.json`, `release-notes.md`, `README.md`, `README.zh-CN.md` all bumped to 1172, with repo history and the `v1171` tag untouched.
+- Verified before publishing: `node scripts/bump-version.mjs --check` consistent in all four places; `node --check lib/index.js lib/core.js lib/reapply.js` all pass; `node --test test/addon-patches.test.mjs` **8/8 pass**.
+
 # 1171
 
 ## 中文
